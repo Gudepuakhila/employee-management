@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f4">
+  <title>People Desk | Employee Directory</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+
+    :root {
+      color-scheme: light;
+      --ink: #1d2927;
+      --muted: #78827f;
+      --line: #e6eae6;
+      --paper: #ffffff;
+      --canvas: #f5f7f4;
+      --teal: #167c70;
+      --teal-dark: #11675e;
+      --teal-soft: #e1f3ed;
+      --coral: #e77860;
+      --coral-soft: #fff0eb;
+      --gold: #c28a2f;
+      --gold-soft: #fff5df;
+      --shadow: 0 16px 42px rgba(27, 44, 38, .11);
+      font-family: 'DM Sans', 'Segoe UI', sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; background: var(--canvas); color: var(--ink); }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .shell { display: grid; grid-template-columns: 228px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar { display: flex; flex-direction: column; padding: 27px 16px 20px; background: #fff; border-right: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 12px; color: var(--ink); text-decoration: none; }
+    .brand-mark { display: grid; place-items: center; width: 35px; height: 35px; border-radius: 11px; background: var(--teal); color: #fff; }
+    .brand-name { font: 800 17px 'Manrope', sans-serif; letter-spacing: -.5px; }
+    .workspace-label { margin: 42px 12px 12px; color: #a0a9a5; font-size: 10px; font-weight: 700; letter-spacing: 1.15px; text-transform: uppercase; }
+    .nav-link { display: flex; align-items: center; gap: 12px; min-height: 42px; margin: 2px 0; padding: 0 12px; border-radius: 8px; color: #687370; font-size: 13px; font-weight: 600; text-decoration: none; }
+    .nav-link.active { background: var(--teal-soft); color: var(--teal-dark); }
+    .nav-link svg { width: 17px; height: 17px; }
+    .sidebar-spacer { flex: 1; }
+    .team-card { padding: 14px; border: 1px solid var(--line); border-radius: 9px; background: #fbfcfa; }
+    .team-card-title { margin: 0 0 4px; font-size: 12px; font-weight: 700; }
+    .team-card-copy { margin: 0 0 12px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .team-avatars { display: flex; align-items: center; }
+    .team-avatars .avatar { width: 25px; height: 25px; margin-right: -6px; border: 2px solid #fbfcfa; font-size: 8px; }
+    .team-count { margin-left: 12px; color: var(--muted); font-size: 10px; }
+    .profile { display: flex; align-items: center; gap: 10px; padding: 18px 11px 0; }
+    .profile-copy { min-width: 0; }
+    .profile-name { margin: 0; font-size: 12px; font-weight: 700; }
+    .profile-role { margin: 3px 0 0; color: var(--muted); font-size: 10px; }
+    .avatar { display: grid; flex: 0 0 auto; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: #f6d8cb; color: #7d493b; font-size: 11px; font-weight: 700; }
+    main { min-width: 0; padding: 0 40px 42px; }
+    .topbar { display: flex; align-items: center; justify-content: flex-end; height: 70px; border-bottom: 1px solid var(--line); }
+    .topbar-date { color: var(--muted); font-size: 12px; }
+    .topbar-divider { width: 1px; height: 22px; margin: 0 17px; background: var(--line); }
+    .icon-button { display: grid; place-items: center; width: 35px; height: 35px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: #65716c; }
+    .icon-button:hover { border-color: #b7c8c0; color: var(--teal); }
+    .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin: 30px 0 23px; }
+    .eyebrow { margin: 0 0 7px; color: var(--teal); font-size: 10px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; }
+    h1 { margin: 0; font: 800 27px 'Manrope', sans-serif; letter-spacing: -.9px; }
+    .subtitle { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+    .primary-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 15px; border: 0; border-radius: 7px; background: var(--teal); color: white; font-size: 12px; font-weight: 700; box-shadow: 0 3px 8px rgba(22, 124, 112, .14); }
+    .primary-button:hover { background: var(--teal-dark); }
+    .primary-button svg { width: 15px; height: 15px; }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; margin-bottom: 22px; }
+    .metric { position: relative; overflow: hidden; min-height: 112px; padding: 16px 17px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); }
+    .metric:after { position: absolute; right: -14px; bottom: -26px; width: 80px; height: 80px; border: 1px solid #e8f2ed; border-radius: 50%; content: ''; }
+    .metric-top { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 11px; font-weight: 600; }
+    .metric-icon { display: grid; place-items: center; width: 29px; height: 29px; border-radius: 8px; background: var(--teal-soft); color: var(--teal); }
+    .metric:nth-child(2) .metric-icon { background: var(--coral-soft); color: var(--coral); }
+    .metric:nth-child(3) .metric-icon { background: var(--gold-soft); color: var(--gold); }
+    .metric:nth-child(4) .metric-icon { background: #edf0fb; color: #6a75ac; }
+    .metric-icon svg { width: 15px; height: 15px; }
+    .metric-value { margin: 11px 0 0; font: 800 25px 'Manrope', sans-serif; letter-spacing: -.8px; }
+    .metric-note { margin: 2px 0 0; color: #89938f; font-size: 10px; }
+    .directory { overflow: hidden; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); }
+    .directory-head { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 17px 19px 14px; }
+    .directory-title { margin: 0; font: 700 15px 'Manrope', sans-serif; }
+    .directory-subtitle { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
+    .directory-controls { display: flex; align-items: center; gap: 9px; }
+    .search-wrap { position: relative; width: min(230px, 30vw); }
+    .search-wrap svg { position: absolute; top: 50%; left: 11px; width: 15px; height: 15px; color: #9aa39f; transform: translateY(-50%); pointer-events: none; }
+    .search-input, .filter-select { height: 36px; border: 1px solid var(--line); border-radius: 6px; outline: none; background: #fff; color: var(--ink); font-size: 11px; }
+    .search-input { width: 100%; padding: 0 10px 0 33px; }
+    .filter-select { min-width: 116px; padding: 0 26px 0 10px; }
+    .search-input:focus, .filter-select:focus, .form-control:focus { border-color: #77b8a6; box-shadow: 0 0 0 3px rgba(22, 124, 112, .1); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    thead { background: #fafbf9; }
+    th { height: 38px; padding: 0 17px; border-top: 1px solid #eef0ed; border-bottom: 1px solid #eef0ed; color: #8a9490; font-size: 9px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; white-space: nowrap; }
+    td { height: 61px; padding: 8px 17px; border-bottom: 1px solid #f0f2ef; color: #59645f; font-size: 11px; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #fcfdfb; }
+    .employee-cell { display: flex; align-items: center; gap: 10px; }
+    .employee-cell .avatar { width: 33px; height: 33px; font-size: 10px; }
+    .employee-name { margin: 0; color: var(--ink); font-size: 11px; font-weight: 700; }
+    .employee-email { margin: 3px 0 0; color: #929b97; font-size: 10px; }
+    .role-name { color: var(--ink); font-weight: 600; }
+    .status { display: inline-flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 20px; background: var(--teal-soft); color: #167264; font-size: 9px; font-weight: 700; }
+    .status:before { width: 5px; height: 5px; border-radius: 50%; background: currentColor; content: ''; }
+    .status.leave { background: var(--gold-soft); color: #a67726; }
+    .status.inactive { background: #f0f1f0; color: #77817d; }
+    .row-actions { display: flex; gap: 5px; }
+    .row-actions .icon-button { width: 29px; height: 29px; border-color: transparent; background: transparent; }
+    .row-actions .icon-button svg { width: 14px; height: 14px; }
+    .row-actions .delete-button:hover { border-color: #f4d5ce; background: var(--coral-soft); color: #cb604b; }
+    .empty-state { padding: 42px 16px; color: var(--muted); text-align: center; font-size: 12px; }
+    .table-footer { display: flex; align-items: center; justify-content: space-between; padding: 12px 17px; border-top: 1px solid #eef0ed; color: #8a9490; font-size: 10px; }
+    .footer-note { display: flex; align-items: center; gap: 6px; }
+    .footer-note svg { width: 13px; height: 13px; color: var(--teal); }
+    dialog { width: min(480px, calc(100% - 28px)); max-height: min(90vh, 700px); padding: 0; border: 1px solid var(--line); border-radius: 11px; background: white; color: var(--ink); box-shadow: var(--shadow); }
+    dialog::backdrop { background: rgba(25, 38, 34, .42); backdrop-filter: blur(2px); }
+    .dialog-head { display: flex; align-items: flex-start; justify-content: space-between; padding: 20px 22px 15px; border-bottom: 1px solid var(--line); }
+    .dialog-title { margin: 0; font: 700 17px 'Manrope', sans-serif; }
+    .dialog-description { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+    .dialog-body { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; padding: 19px 22px; }
+    .field { display: grid; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { color: #5d6863; font-size: 10px; font-weight: 700; }
+    .form-control { width: 100%; height: 38px; padding: 0 10px; border: 1px solid var(--line); border-radius: 6px; outline: none; background: #fff; color: var(--ink); font-size: 11px; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 13px 22px 18px; border-top: 1px solid var(--line); }
+    .secondary-button { min-height: 37px; padding: 0 13px; border: 1px solid var(--line); border-radius: 6px; background: white; color: #66716c; font-size: 11px; font-weight: 600; }
+    .secondary-button:hover { background: #f8faf8; }
+    .dialog-actions .primary-button { min-height: 37px; }
+    .toast { position: fixed; right: 22px; bottom: 22px; z-index: 3; display: flex; align-items: center; gap: 9px; padding: 12px 15px; border: 1px solid #d5e9df; border-radius: 7px; background: #fff; color: #245c4e; box-shadow: var(--shadow); font-size: 11px; opacity: 0; transform: translateY(10px); transition: opacity .2s, transform .2s; pointer-events: none; }
+    .toast.visible { opacity: 1; transform: translateY(0); }
+    .toast svg { width: 15px; height: 15px; }
+    @media (max-width: 1000px) {
+      main { padding-right: 24px; padding-left: 24px; }
+      .shell { grid-template-columns: 200px minmax(0, 1fr); }
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      th, td { padding-right: 12px; padding-left: 12px; }
+    }
+    @media (max-width: 720px) {
+      .shell { display: block; }
+      .sidebar { display: flex; flex-direction: row; align-items: center; height: 59px; padding: 0 17px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .brand { padding: 0; }
+      .brand-mark { width: 31px; height: 31px; }
+      .workspace-label, .nav-link:not(.active), .sidebar-spacer, .team-card, .profile { display: none; }
+      .nav-link.active { min-height: 34px; margin: 0 0 0 auto; padding: 0 10px; font-size: 11px; }
+      main { padding: 0 17px 28px; }
+      .topbar { height: 51px; }
+      .topbar-date { font-size: 10px; }
+      .topbar-divider { margin: 0 10px; }
+      .page-heading { align-items: flex-start; margin: 23px 0 17px; }
+      h1 { font-size: 23px; }
+      .subtitle { max-width: 220px; font-size: 11px; line-height: 1.45; }
+      .primary-button { min-height: 37px; padding: 0 10px; font-size: 10px; white-space: nowrap; }
+      .metrics { gap: 9px; margin-bottom: 16px; }
+      .metric { min-height: 100px; padding: 12px; }
+      .metric-value { font-size: 22px; }
+      .metric-top { font-size: 10px; }
+      .directory-head { align-items: flex-start; flex-direction: column; padding: 15px 13px 12px; }
+      .directory-controls { width: 100%; }
+      .search-wrap { flex: 1; width: auto; }
+      .filter-select { min-width: 0; max-width: 130px; }
+      .table-wrap { overflow: visible; }
+      table, tbody { display: block; }
+      thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
+      tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px 10px; padding: 12px 13px; border-bottom: 1px solid #f0f2ef; }
+      tbody tr:last-child { border-bottom: 0; }
+      td { display: block; height: auto; padding: 0; border: 0; white-space: normal; }
+      td:nth-child(1) { grid-column: 1 / -1; }
+      td:nth-child(2), td:nth-child(3) { grid-column: 1; padding-left: 43px; color: #77817d; font-size: 10px; }
+      td:nth-child(4) { grid-column: 2; grid-row: 2; align-self: center; }
+      td:nth-child(5) { grid-column: 1; padding-left: 43px; }
+      td:nth-child(6) { grid-column: 2; grid-row: 1; align-self: center; }
+      .employee-cell { gap: 10px; }
+      .employee-email { font-size: 9px; }
+      .role-name { color: #77817d; font-size: 10px; font-weight: 500; }
+      .table-footer { gap: 8px; padding: 11px 13px; font-size: 9px; }
+      .footer-note { max-width: 52%; line-height: 1.35; }
+    }
+    @media (max-width: 390px) {
+      .page-heading { gap: 7px; }
+      .subtitle { max-width: 185px; }
+      .primary-button { padding: 0 8px; }
+      .primary-button svg { width: 13px; }
+      .metric { padding: 10px; }
+      .metric-icon { width: 25px; height: 25px; }
+      .filter-select { max-width: 112px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *:before, *:after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#" aria-label="People Desk home">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M20 8v6m3-3h-6"/></svg></span>
+        <span class="brand-name">people desk</span>
+      </a>
+      <p class="workspace-label">Workspace</p>
+      <a class="nav-link active" href="#directory" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Employees</a>
+      <div class="sidebar-spacer"></div>
+      <section class="team-card" aria-label="Team overview">
+        <p class="team-card-title">A good team, growing.</p>
+        <p class="team-card-copy">Your people make this place work. Keep their details close.</p>
+        <div class="team-avatars" aria-hidden="true"><span class="avatar">MC</span><span class="avatar" style="background:#dce7f3;color:#4b6584">JL</span><span class="avatar" style="background:#e8e4f2;color:#655989">AK</span><span class="avatar" style="background:#f8e6bd;color:#8a692c">+</span><span class="team-count">and your whole crew</span></div>
+      </section>
+      <div class="profile"><span class="avatar">AM</span><div class="profile-copy"><p class="profile-name">Alex Morgan</p><p class="profile-role">People administrator</p></div></div>
+    </aside>
+
+    <main>
+      <header class="topbar"><span class="topbar-date" id="today"></span><span class="topbar-divider" aria-hidden="true"></span><button class="icon-button" type="button" title="Refresh directory" aria-label="Refresh directory" id="refreshButton"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg></button></header>
+      <section class="page-heading" aria-labelledby="pageTitle">
+        <div><p class="eyebrow">People operations</p><h1 id="pageTitle">Employee directory</h1><p class="subtitle">A clear view of the people who make it happen.</p></div>
+        <button class="primary-button" id="addEmployeeButton" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Add employee</button>
+      </section>
+
+      <section class="metrics" aria-label="Employee summary">
+        <article class="metric"><div class="metric-top"><span>Total employees</span><span class="metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span></div><p class="metric-value" id="totalCount">0</p><p class="metric-note">Across all departments</p></article>
+        <article class="metric"><div class="metric-top"><span>Active</span><span class="metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 12 4 4L19 6"/></svg></span></div><p class="metric-value" id="activeCount">0</p><p class="metric-note">Ready and at work</p></article>
+        <article class="metric"><div class="metric-top"><span>On leave</span><span class="metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div><p class="metric-value" id="leaveCount">0</p><p class="metric-note">Taking well-earned time</p></article>
+        <article class="metric"><div class="metric-top"><span>Departments</span><span class="metric-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 20V9h6v11M8 8h.01M16 8h.01"/></svg></span></div><p class="metric-value" id="departmentCount">0</p><p class="metric-note">Distinct teams represented</p></article>
+      </section>
+
+      <section class="directory" id="directory" aria-labelledby="directoryTitle">
+        <div class="directory-head"><div><h2 class="directory-title" id="directoryTitle">All employees</h2><p class="directory-subtitle">Manage your team and their details</p></div><div class="directory-controls"><label class="search-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input class="search-input" id="searchInput" type="search" placeholder="Search people..." aria-label="Search employees"></label><label><span class="visually-hidden" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Filter by department</span><select class="filter-select" id="departmentFilter"><option value="">All departments</option></select></label></div></div>
+        <div class="table-wrap"><table><thead><tr><th scope="col">Employee</th><th scope="col">Role</th><th scope="col">Department</th><th scope="col">Status</th><th scope="col">Start date</th><th scope="col"><span class="visually-hidden" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">Actions</span></th></tr></thead><tbody id="employeeRows"></tbody></table><div class="empty-state" id="emptyState" hidden>No employees match your search. Try another name or department.</div></div>
+        <footer class="table-footer"><span id="resultCount">Showing 0 employees</span><span class="footer-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 3v4m8-4v4M4 10h16"/></svg>People records saved on this server</span></footer>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="employeeDialog" aria-labelledby="dialogTitle">
+    <form id="employeeForm">
+      <div class="dialog-head"><div><h2 class="dialog-title" id="dialogTitle">Add employee</h2><p class="dialog-description">Add someone new to your people directory.</p></div><button class="icon-button" type="button" id="closeDialogButton" aria-label="Close form"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m18 6-12 12M6 6l12 12"/></svg></button></div>
+      <div class="dialog-body">
+        <input type="hidden" id="employeeId">
+        <div class="field"><label for="firstName">First name</label><input class="form-control" id="firstName" name="firstName" autocomplete="given-name" required maxlength="60"></div>
+        <div class="field"><label for="lastName">Last name</label><input class="form-control" id="lastName" name="lastName" autocomplete="family-name" required maxlength="60"></div>
+        <div class="field full"><label for="email">Work email</label><input class="form-control" id="email" name="email" type="email" autocomplete="email" required maxlength="120"></div>
+        <div class="field"><label for="role">Job title</label><input class="form-control" id="role" name="role" required maxlength="80"></div>
+        <div class="field"><label for="department">Department</label><input class="form-control" id="department" name="department" list="departmentOptions" required maxlength="60"><datalist id="departmentOptions"><option value="Engineering"><option value="Design"><option value="People"><option value="Marketing"><option value="Finance"><option value="Sales"><option value="Operations"></datalist></div>
+        <div class="field"><label for="status">Status</label><select class="form-control" id="status" name="status"><option>Active</option><option>On leave</option><option>Inactive</option></select></div>
+        <div class="field"><label for="startDate">Start date</label><input class="form-control" id="startDate" name="startDate" type="date" required></div>
+      </div>
+      <div class="dialog-actions"><button class="secondary-button" type="button" id="cancelButton">Cancel</button><button class="primary-button" type="submit" id="saveButton">Save employee</button></div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 12 4 4L19 6"/></svg><span id="toastMessage"></span></div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

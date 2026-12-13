@@ -1,0 +1,13 @@
+{
+  "name": "employee-management",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A small employee directory with a JSON-backed Node.js API.",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
