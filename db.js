@@ -81,29 +81,55 @@ async function listEmployees() {
   return readEmployees();
 }
 
-async function createEmployee(employee) {
-  const employees = await readEmployees();
-  const created = { id: `p-${randomUUID()}`, ...employee };
-  employees.push(created);
-  await writeEmployees(employees);
-  return created;
+let writeQueue = Promise.resolve();
+
+// Serializes read-modify-write cycles so concurrent mutations cannot lose updates.
+function runExclusive(task) {
+  const result = writeQueue.then(task);
+  writeQueue = result.catch(() => {});
+  return result;
 }
 
-async function updateEmployee(id, updates) {
-  const employees = await readEmployees();
-  const index = employees.findIndex(employee => employee.id === id);
-  if (index === -1) return null;
-  employees[index] = { ...employees[index], ...updates, id };
-  await writeEmployees(employees);
-  return employees[index];
+function duplicateEmailError() {
+  return Object.assign(new Error('An employee with this email is already in the directory.'), { statusCode: 409 });
 }
 
-async function deleteEmployee(id) {
-  const employees = await readEmployees();
-  const remaining = employees.filter(employee => employee.id !== id);
-  if (remaining.length === employees.length) return false;
-  await writeEmployees(remaining);
-  return true;
+function hasEmail(employees, email, exceptId) {
+  const normalized = email.toLowerCase();
+  return employees.some(item => item.id !== exceptId && item.email.toLowerCase() === normalized);
+}
+
+function createEmployee(employee) {
+  return runExclusive(async () => {
+    const employees = await readEmployees();
+    if (hasEmail(employees, employee.email)) throw duplicateEmailError();
+    const created = { id: `p-${randomUUID()}`, ...employee };
+    employees.push(created);
+    await writeEmployees(employees);
+    return created;
+  });
+}
+
+function updateEmployee(id, updates) {
+  return runExclusive(async () => {
+    const employees = await readEmployees();
+    const index = employees.findIndex(employee => employee.id === id);
+    if (index === -1) return null;
+    if (updates.email && hasEmail(employees, updates.email, id)) throw duplicateEmailError();
+    employees[index] = { ...employees[index], ...updates, id };
+    await writeEmployees(employees);
+    return employees[index];
+  });
+}
+
+function deleteEmployee(id) {
+  return runExclusive(async () => {
+    const employees = await readEmployees();
+    const remaining = employees.filter(employee => employee.id !== id);
+    if (remaining.length === employees.length) return false;
+    await writeEmployees(remaining);
+    return true;
+  });
 }
 
 module.exports = { listEmployees, createEmployee, updateEmployee, deleteEmployee };
