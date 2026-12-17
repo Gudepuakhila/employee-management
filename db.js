@@ -1,8 +1,10 @@
-const fs = require('node:fs');
+const fs = require('node:fs/promises');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 
-const dataDirectory = path.join(__dirname, 'data');
+const dataDirectory = process.env.EMPLOYEES_DATA_DIR
+  ? path.resolve(process.env.EMPLOYEES_DATA_DIR)
+  : path.join(__dirname, 'data');
 const dataFile = path.join(dataDirectory, 'employees.json');
 const starterEmployees = [
   { id: 'p-1001', firstName: 'Maya', lastName: 'Chen', email: 'maya.chen@northstar.co', role: 'Product Designer', department: 'Design', status: 'Active', startDate: '2022-03-14' },
@@ -15,49 +17,92 @@ const starterEmployees = [
   { id: 'p-1008', firstName: 'Caleb', lastName: 'Wong', email: 'caleb.wong@northstar.co', role: 'Operations Manager', department: 'Operations', status: 'Active', startDate: '2021-04-19' }
 ];
 
-function ensureDataFile() {
-  fs.mkdirSync(dataDirectory, { recursive: true });
-  if (!fs.existsSync(dataFile)) {
-    fs.writeFileSync(dataFile, `${JSON.stringify(starterEmployees, null, 2)}\n`, 'utf8');
+async function renameWithRetry(from, to) {
+  // Windows can briefly reject replacing a file that a reader still has open.
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      await fs.rename(from, to);
+      return;
+    } catch (error) {
+      if (attempt >= 10 || !['EPERM', 'EBUSY', 'EACCES'].includes(error.code)) throw error;
+      await new Promise(resolve => setTimeout(resolve, 10 * (attempt + 1)));
+    }
   }
 }
 
-function readEmployees() {
-  ensureDataFile();
-  return JSON.parse(fs.readFileSync(dataFile, 'utf8'));
+async function writeFileAtomic(filePath, contents) {
+  const tempFile = `${filePath}.tmp-${process.pid}-${randomUUID()}`;
+  const handle = await fs.open(tempFile, 'w');
+  try {
+    await handle.writeFile(contents, 'utf8');
+    await handle.sync();
+  } finally {
+    await handle.close();
+  }
+  try {
+    await renameWithRetry(tempFile, filePath);
+  } catch (error) {
+    await fs.rm(tempFile, { force: true });
+    throw error;
+  }
 }
 
-function writeEmployees(employees) {
-  ensureDataFile();
-  fs.writeFileSync(dataFile, `${JSON.stringify(employees, null, 2)}\n`, 'utf8');
+function serialize(employees) {
+  return `${JSON.stringify(employees, null, 2)}\n`;
 }
 
-function listEmployees() {
+let dataFileReady = null;
+
+function ensureDataFile() {
+  dataFileReady ??= (async () => {
+    await fs.mkdir(dataDirectory, { recursive: true });
+    try {
+      await fs.access(dataFile);
+    } catch {
+      await writeFileAtomic(dataFile, serialize(starterEmployees));
+    }
+  })().catch(error => {
+    dataFileReady = null;
+    throw error;
+  });
+  return dataFileReady;
+}
+
+async function readEmployees() {
+  await ensureDataFile();
+  return JSON.parse(await fs.readFile(dataFile, 'utf8'));
+}
+
+async function writeEmployees(employees) {
+  await writeFileAtomic(dataFile, serialize(employees));
+}
+
+async function listEmployees() {
   return readEmployees();
 }
 
-function createEmployee(employee) {
-  const employees = readEmployees();
+async function createEmployee(employee) {
+  const employees = await readEmployees();
   const created = { id: `p-${randomUUID()}`, ...employee };
   employees.push(created);
-  writeEmployees(employees);
+  await writeEmployees(employees);
   return created;
 }
 
-function updateEmployee(id, updates) {
-  const employees = readEmployees();
+async function updateEmployee(id, updates) {
+  const employees = await readEmployees();
   const index = employees.findIndex(employee => employee.id === id);
   if (index === -1) return null;
   employees[index] = { ...employees[index], ...updates, id };
-  writeEmployees(employees);
+  await writeEmployees(employees);
   return employees[index];
 }
 
-function deleteEmployee(id) {
-  const employees = readEmployees();
+async function deleteEmployee(id) {
+  const employees = await readEmployees();
   const remaining = employees.filter(employee => employee.id !== id);
   if (remaining.length === employees.length) return false;
-  writeEmployees(remaining);
+  await writeEmployees(remaining);
   return true;
 }
 
