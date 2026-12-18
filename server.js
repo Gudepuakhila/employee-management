@@ -119,7 +119,7 @@ async function handleRequest(request, response) {
   const pathname = url.pathname;
 
   if (pathname === '/api/employees' && request.method === 'GET') {
-    sendJson(response, 200, await db.listEmployees());
+    sendJson(response, 200, db.listEmployees());
     return;
   }
 
@@ -129,12 +129,12 @@ async function handleRequest(request, response) {
       sendJson(response, 400, { error });
       return;
     }
-    const duplicate = (await db.listEmployees()).some(item => item.email.toLowerCase() === employee.email.toLowerCase());
+    const duplicate = db.listEmployees().some(item => item.email.toLowerCase() === employee.email.toLowerCase());
     if (duplicate) {
       sendJson(response, 409, { error: 'An employee with this email is already in the directory.' });
       return;
     }
-    sendJson(response, 201, await db.createEmployee(employee));
+    sendJson(response, 201, db.createEmployee(employee));
     return;
   }
 
@@ -154,18 +154,18 @@ async function handleRequest(request, response) {
         sendJson(response, 400, { error });
         return;
       }
-      const duplicate = (await db.listEmployees()).some(item => item.id !== id && item.email.toLowerCase() === employee.email.toLowerCase());
+      const duplicate = db.listEmployees().some(item => item.id !== id && item.email.toLowerCase() === employee.email.toLowerCase());
       if (duplicate) {
         sendJson(response, 409, { error: 'An employee with this email is already in the directory.' });
         return;
       }
-      const updated = await db.updateEmployee(id, employee);
+      const updated = db.updateEmployee(id, employee);
       sendJson(response, updated ? 200 : 404, updated || { error: 'Employee not found.' });
       return;
     }
 
     if (request.method === 'DELETE') {
-      if (!(await db.deleteEmployee(id))) {
+      if (!db.deleteEmployee(id)) {
         sendJson(response, 404, { error: 'Employee not found.' });
         return;
       }
