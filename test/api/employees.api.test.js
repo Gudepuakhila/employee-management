@@ -6,7 +6,7 @@ const path = require('node:path');
 
 const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'employees-test-'));
 process.env.DATA_DIR = dataDir;
-const { server } = require('../server');
+const { server } = require('../../server');
 
 let baseUrl;
 
