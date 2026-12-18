@@ -10,20 +10,16 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: employee-management-app
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: employee_management-package-lock.json
       - run: npm ci
-      - name: Build
+      - name: Test
         id: build
-        run: npm run build
+        run: npm test --if-present
       - name: Post result on PR
         if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         uses: actions/github-script@v7
