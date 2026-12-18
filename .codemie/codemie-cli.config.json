@@ -1,0 +1,34 @@
+{
+  "version": 2,
+  "activeProfile": "akhilagudepu",
+  "profiles": {
+    "akhilagudepu": {
+      "provider": "ai-run-sso",
+      "apiKey": "sso-provided",
+      "baseUrl": "https://codemie.lab.epam.com/code-assistant-api",
+      "model": "claude-sonnet-5-5",
+      "haikuModel": "claude-haiku-5-5",
+      "sonnetModel": "claude-sonnet-5-5",
+      "opusModel": "claude-opus-5-5",
+      "name": "akhilagudepu"
+    }
+  },
+  "workspace": {
+    "codeMieUrl": "https://codemie.lab.epam.com",
+    "codeMieProject": "akhila_gudepu@epam.com"
+  },
+  "codemieAssistants": [
+    {
+      "id": "4fd6b786-8661-4d8d-b109-da3f0f5d94bb",
+      "name": "SDLC_Development_Assistant",
+      "slug": "sdlc-development-assistant",
+      "description": "Turns approved plans and LLDs for Employee Management stories into Claude Code CLI tasks, then tracks the feature branch, commits and handoff to review. Code is written by Claude Code CLI via CodeMie, after human approval.",
+      "project": "akhila_gudepu@epam.com",
+      "registeredAt": "2026-12-17T18:49:40.823Z",
+      "registrationMode": "agent",
+      "agentTargets": [
+        "claude"
+      ]
+    }
+  ]
+}
