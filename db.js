@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 
-const dataDirectory = path.join(__dirname, 'data');
+const dataDirectory = process.env.DATA_DIR || path.join(__dirname, 'data');
 const dataFile = path.join(dataDirectory, 'employees.json');
 const starterEmployees = [
   { id: 'p-1001', firstName: 'Maya', lastName: 'Chen', email: 'maya.chen@northstar.co', role: 'Product Designer', department: 'Design', status: 'Active', startDate: '2022-03-14' },
