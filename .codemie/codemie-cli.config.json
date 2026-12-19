@@ -1,0 +1,46 @@
+{
+  "version": 2,
+  "activeProfile": "akhilagudepu",
+  "profiles": {
+    "akhilagudepu": {
+      "provider": "ai-run-sso",
+      "apiKey": "sso-provided",
+      "baseUrl": "https://codemie.lab.epam.com/code-assistant-api",
+      "model": "claude-sonnet-5-5",
+      "haikuModel": "claude-haiku-5-5",
+      "sonnetModel": "claude-sonnet-5-5",
+      "opusModel": "claude-opus-5-5",
+      "name": "akhilagudepu"
+    }
+  },
+  "workspace": {
+    "codeMieUrl": "https://codemie.lab.epam.com",
+    "codeMieProject": "akhila_gudepu@epam.com"
+  },
+  "codemieAssistants": [
+    {
+      "id": "4ed9f480-7531-48c4-ba2e-f2641d7b182a",
+      "name": "sdlc_qa_test_assistant",
+      "slug": "sdlc-qa-test-assistant",
+      "description": "As a senior qa test analyst need to create possitive and negative scanerio testcases",
+      "project": "akhila_gudepu@epam.com",
+      "registeredAt": "2026-12-18T09:40:22.155Z",
+      "registrationMode": "agent",
+      "agentTargets": [
+        "claude"
+      ]
+    },
+    {
+      "id": "4fd6b786-8661-4d8d-b109-da3f0f5d94bb",
+      "name": "SDLC_Development_Assistant",
+      "slug": "sdlc-development-assistant",
+      "description": "Turns approved plans and LLDs for Employee Management stories into Claude Code CLI tasks, then tracks the feature branch, commits and handoff to review. Code is written by Claude Code CLI via CodeMie, after human approval.",
+      "project": "akhila_gudepu@epam.com",
+      "registeredAt": "2026-12-18T09:40:22.172Z",
+      "registrationMode": "agent",
+      "agentTargets": [
+        "claude"
+      ]
+    }
+  ]
+}

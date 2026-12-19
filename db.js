@@ -2,7 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
 
-const dataDirectory = path.join(__dirname, 'data');
+const dataDirectory = process.env.DATA_DIR || path.join(__dirname, 'data');
 const dataFile = path.join(dataDirectory, 'employees.json');
 const starterEmployees = [
   { id: 'p-1001', firstName: 'Maya', lastName: 'Chen', email: 'maya.chen@northstar.co', role: 'Product Designer', department: 'Design', status: 'Active', startDate: '2022-03-14' },
@@ -15,10 +15,14 @@ const starterEmployees = [
   { id: 'p-1008', firstName: 'Caleb', lastName: 'Wong', email: 'caleb.wong@northstar.co', role: 'Operations Manager', department: 'Operations', status: 'Active', startDate: '2021-04-19' }
 ];
 
+function serialize(employees) {
+  return `${JSON.stringify(employees, null, 2)}\n`;
+}
+
 function ensureDataFile() {
   fs.mkdirSync(dataDirectory, { recursive: true });
   if (!fs.existsSync(dataFile)) {
-    fs.writeFileSync(dataFile, `${JSON.stringify(starterEmployees, null, 2)}\n`, 'utf8');
+    fs.writeFileSync(dataFile, serialize(starterEmployees), 'utf8');
   }
 }
 
@@ -29,7 +33,7 @@ function readEmployees() {
 
 function writeEmployees(employees) {
   ensureDataFile();
-  fs.writeFileSync(dataFile, `${JSON.stringify(employees, null, 2)}\n`, 'utf8');
+  fs.writeFileSync(dataFile, serialize(employees), 'utf8');
 }
 
 function listEmployees() {
